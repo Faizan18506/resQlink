@@ -1,0 +1,15 @@
+<svg width="428" height="167" viewBox="0 0 428 167" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 0H428V117C428 144.614 405.614 167 378 167H50C22.3858 167 0 144.614 0 117V0Z" fill="#7065F2"/>
+<rect x="52" y="48" width="29" height="78" fill="white" fill-opacity="0.2"/>
+<rect x="81" y="99" width="27" height="27" fill="white" fill-opacity="0.3"/>
+<rect x="225" y="18" width="37" height="77" fill="white" fill-opacity="0.1"/>
+<rect x="182" width="40" height="18" fill="white" fill-opacity="0.2"/>
+<rect x="241" y="18" width="5" height="77" fill="white" fill-opacity="0.15"/>
+<rect x="268" y="18" width="37" height="77" fill="white" fill-opacity="0.1"/>
+<rect x="284" y="18" width="5" height="77" fill="white" fill-opacity="0.15"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M348.5 112C368.658 112 385 95.6584 385 75.5C385 55.3416 368.658 39 348.5 39C328.342 39 312 55.3416 312 75.5C312 95.6584 328.342 112 348.5 112ZM348.5 97C360.374 97 370 87.3741 370 75.5C370 63.6259 360.374 54 348.5 54C336.626 54 327 63.6259 327 75.5C327 87.3741 336.626 97 348.5 97Z" fill="white" fill-opacity="0.2"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M121 28C133.703 28 144 17.7025 144 5C144 -7.70255 133.703 -18 121 -18C108.297 -18 98 -7.70255 98 5C98 17.7025 108.297 28 121 28ZM121 14C125.971 14 130 9.97056 130 5C130 0.029438 125.971 -4 121 -4C116.029 -4 112 0.029438 112 5C112 9.97056 116.029 14 121 14Z" fill="white" fill-opacity="0.2"/>
+<circle cx="348.5" cy="74.5" r="9.5" fill="white" fill-opacity="0.2"/>
+<ellipse cx="121" cy="4.5" rx="6" ry="5.5" fill="white" fill-opacity="0.2"/>
+<circle cx="414" cy="28" r="26" fill="#D9D9D9" fill-opacity="0.2"/>
+</svg>
