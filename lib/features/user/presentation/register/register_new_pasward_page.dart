@@ -1,27 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:resqlink/base/constants/app_colors.dart';
 
 import '../../../../base/app_widgets/form_field_widget.dart';
 import '../../../../base/constants/app_images.dart';
+import '../cubit/register_new_password_cubit.dart';
 import '../login/email_page.dart';
 import '../widgets/costem_button.dart';
 import '../widgets/form_feild.dart';
 
-
 class RegisterNewPaswardPage extends StatefulWidget {
-  const RegisterNewPaswardPage({super.key});
+  final String email;
+  // Add other fields as needed: name, age, location, phoneNumber, profilePicture
+  const RegisterNewPaswardPage({
+    super.key,
+    required this.email,
+    // Add other required fields here
+  });
 
   @override
   State<RegisterNewPaswardPage> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<RegisterNewPaswardPage> {
-  final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  bool rememberMe = false;
+  final confirmPasswordController = TextEditingController();
   String _passwordStrength = 'weak';
+
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => RegisterNewPasswordCubit(RepositoryProvider.of(context)),
+      child: BlocConsumer<RegisterNewPasswordCubit, RegisterNewPasswordState>(
+        listener: (context, state) {
+          if (state is RegisterNewPasswordLoading) {
+            print('UI: Completing registration...');
+          } else if (state is RegisterNewPasswordSuccess) {
+            print('UI: Registration completed successfully!');
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => LoginScreen()),
+              (route) => false,
+            );
+          } else if (state is RegisterNewPasswordFailure) {
+            print('UI: Failed to complete registration: ${state.message}');
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error: ${state.message}')),
+            );
+          }
+        },
+        builder: (context, state) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -44,7 +72,7 @@ class _LoginScreenState extends State<RegisterNewPaswardPage> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Create New Password',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold,fontFamily: 'AbrilFatface'),
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, fontFamily: 'AbrilFatface'),
                 ),
               ),
               const SizedBox(height: 10),
@@ -55,41 +83,23 @@ class _LoginScreenState extends State<RegisterNewPaswardPage> {
                   style: TextStyle(
                       fontSize: 18,
                       color: Colors.black,
-                      fontWeight: FontWeight.bold,fontFamily: 'AbrilFatface'
-                  ),
+                            fontWeight: FontWeight.bold, fontFamily: 'AbrilFatface'),
                 ),
               ),
               const SizedBox(height: 15),
-
               FormFieldWidget(
                 controller: passwordController,
                 prefixIcon: AppImages.password,
                 labelText: "New Password",
                 hint: '********',
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your password';
-                  } else if (value.length < 8) {
-                    return 'Password must be at least 8 characters';
-                  }
-                  return null;
-                },
                 isPassword: true,
               ),
-              SizedBox(height: 20),
+                    SizedBox(height: 10),
               FormFieldWidget(
-                controller: passwordController,
+                      controller: confirmPasswordController,
                 prefixIcon: AppImages.password,
                 labelText: "Confirm Password",
                 hint: '********',
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your password';
-                  } else if (value.length < 8) {
-                    return 'Password must be at least 8 characters';
-                  }
-                  return null;
-                },
                 isPassword: true,
               ),
               const SizedBox(height: 10),
@@ -138,87 +148,40 @@ class _LoginScreenState extends State<RegisterNewPaswardPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 26.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF8c1f1f),
-
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'at least 8 characters',
-                          style: TextStyle(color: Colors.black, fontSize: 16,fontFamily: 'AbrilFatface'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 26.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color:
-                           Color(0xFF8c1f1f) ,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'contain at least one number',
-                          style: TextStyle(color: Colors.black, fontSize: 16,fontFamily: 'AbrilFatface'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-
               const SizedBox(height: 35),
               CustomButton(
                 width: 200,
                 text: 'Confirm',
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => LoginScreen(),
+                        print('UI: Confirm button pressed, password: ${passwordController.text}');
+                        if (passwordController.text != confirmPasswordController.text) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Passwords do not match!')),
+                          );
+                          return;
+                        }
+                        BlocProvider.of<RegisterNewPasswordCubit>(context).completeRegistration(
+                          name: '', // Pass actual value if available
+                          age: 0, // Pass actual value if available
+                          location: '', // Pass actual value if available
+                          phoneNumber: '03445921796', // Pass actual value if available
+                          profilePicture: '', // Pass actual value if available
+                          email: widget.email,
+                          password: passwordController.text,
+                          confirmPassword: confirmPasswordController.text,
+                        );
+                      },
                     ),
-                  );
-                  // Login logic here
-                },
-              ),
-
-
-
+                    if (state is RegisterNewPasswordLoading) ...[
+                      const SizedBox(height: 20),
+                      const CircularProgressIndicator(),
+                    ],
             ],
           ),
         ),
+            ),
+          );
+        },
       ),
     );
   }

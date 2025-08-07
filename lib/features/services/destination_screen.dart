@@ -5,7 +5,7 @@ import 'package:resqlink/features/services/service_data.dart';
 
 class DestinationScreen extends StatelessWidget {
   final String pickupLocation;
-  const DestinationScreen({Key? key, required this.pickupLocation}) : super(key: key);
+  const DestinationScreen({Key? key, required this.pickupLocation, required String serviceType}) : super(key: key);
 
   final List<Map<String, String>> nearbyPlaces = const [
     {

@@ -127,7 +127,9 @@ class _ServiceScreenState extends State<ServiceScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => PickupLocationPage(),
+                                  builder: (context) => PickupLocationPage(
+                                    serviceType: serviceData.cards[0].title,
+                                  ),
                                 ),
                               );
                             },
@@ -143,7 +145,9 @@ class _ServiceScreenState extends State<ServiceScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => PickupLocationPage(),
+                                  builder: (context) => PickupLocationPage(
+                                    serviceType: serviceData.cards[1].title,
+                                  ),
                                 ),
                               );
                             },
@@ -161,7 +165,9 @@ class _ServiceScreenState extends State<ServiceScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => PickupLocationPage(),
+                            builder: (context) => PickupLocationPage(
+                              serviceType: serviceData.cards[2].title,
+                            ),
                           ),
                         );
                       },
