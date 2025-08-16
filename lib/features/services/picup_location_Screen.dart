@@ -10,9 +10,9 @@ import 'destination_screen.dart';
 
 class PickupLocationPage extends StatefulWidget {
   final String serviceType;
-  
+
   const PickupLocationPage({
-    Key? key, 
+    Key? key,
     required this.serviceType,
   }) : super(key: key);
 
@@ -23,13 +23,13 @@ class PickupLocationPage extends StatefulWidget {
 class _PickupLocationPageState extends State<PickupLocationPage> {
   final TextEditingController _locationController = TextEditingController();
   final FocusNode _locationFocusNode = FocusNode();
-  
+
   String? selectedLocation;
   double? selectedLatitude;
   double? selectedLongitude;
   bool isLoading = false;
   bool isSearching = false;
-  
+
   List<Map<String, dynamic>> locationSuggestions = [];
   Position? currentPosition;
 
@@ -73,13 +73,13 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
       });
 
       currentPosition = await Geolocator.getCurrentPosition();
-      
+
       if (currentPosition != null) {
         List<Placemark> placemarks = await placemarkFromCoordinates(
           currentPosition!.latitude,
           currentPosition!.longitude,
         );
-        
+
         if (placemarks.isNotEmpty) {
           Placemark place = placemarks[0];
           String address = '${place.street}, ${place.locality}, ${place.administrativeArea}';
@@ -114,14 +114,14 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
 
     try {
       List<Location> locations = await locationFromAddress(query);
-      
+
       List<Map<String, dynamic>> suggestions = [];
       for (Location location in locations.take(5)) {
         List<Placemark> placemarks = await placemarkFromCoordinates(
           location.latitude,
           location.longitude,
         );
-        
+
         if (placemarks.isNotEmpty) {
           Placemark place = placemarks[0];
           String address = '${place.street}, ${place.locality}, ${place.administrativeArea}';
@@ -159,38 +159,62 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
     try {
       print('Checking availability for service type: ${widget.serviceType}');
       print('Latitude: $selectedLatitude, Longitude: $selectedLongitude');
-      
-      // API call to check availability
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/api/Booking/available/${widget.serviceType}?lat=$selectedLatitude&lang=$selectedLongitude'),
-      ).timeout(const Duration(seconds: 10));
 
-      print('API Response Status: ${response.statusCode}');
-      print('API Response Body: ${response.body}');
+      // Try different service type formats
+      String serviceTypeFormatted = widget.serviceType.toLowerCase().replaceAll(' ', '_');
+      print('Formatted service type: $serviceTypeFormatted');
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        bool isAvailable = data['available'] ?? false;
-        
-        if (isAvailable) {
-          // Navigate to destination screen
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DestinationScreen(
-                pickupLocation: selectedLocation ?? '',
-                serviceType: widget.serviceType,
+      // Try different radiuses if no responders found
+      List<int> radiuses = [5, 10, 20, 50]; // km
+
+      for (int radius in radiuses) {
+        print('Trying radius: ${radius}km');
+
+        // API call to check availability
+        final response = await http.get(
+          Uri.parse('${ApiConfig.baseUrl}/api/Booking/available/$serviceTypeFormatted?lat=$selectedLatitude&lng=$selectedLongitude&radius=$radius'),
+        ).timeout(const Duration(seconds: 10));
+
+        print('API Response Status: ${response.statusCode}');
+        print('API Response Body: ${response.body}');
+        print('Full API URL: ${ApiConfig.baseUrl}/api/Booking/available/$serviceTypeFormatted?lat=$selectedLatitude&lng=$selectedLongitude&radius=$radius');
+
+        if (response.statusCode == 200) {
+          final data = json.decode(response.body);
+
+          // Handle both array and object responses
+          bool isAvailable = false;
+          if (data is List) {
+            // API returned an array of responders
+            isAvailable = data.isNotEmpty;
+            print('Found ${data.length} responders');
+          } else if (data is Map) {
+            // API returned an object with available property
+            isAvailable = data['available'] ?? false;
+          }
+
+          if (isAvailable) {
+            print('Found responders within ${radius}km');
+            // Navigate to destination screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DestinationScreen(
+                  pickupLocation: selectedLocation ?? '',
+                  serviceType: widget.serviceType,
+                  pickupLat: selectedLatitude!,
+                  pickupLng: selectedLongitude!,
+                ),
               ),
-            ),
-          );
-        } else {
-          _showToast('No ${widget.serviceType} available in your area');
+            );
+            return; // Exit the loop
+          }
         }
-      } else if (response.statusCode == 404) {
-        _showToast('Service not found');
-      } else {
-        _showToast('Error checking availability. Please try again.');
       }
+
+      // If we reach here, no responders found in any radius
+      _showToast('No ${widget.serviceType} available within 50km');
+
     } catch (e) {
       print('Error checking availability: $e');
       if (e.toString().contains('TimeoutException')) {
@@ -246,12 +270,12 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
               decoration: InputDecoration(
                 hintText: 'Enter pick-up location',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: isSearching 
-                  ? const Padding(
-                      padding: EdgeInsets.all(12.0),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : null,
+                suffixIcon: isSearching
+                    ? const Padding(
+                  padding: EdgeInsets.all(12.0),
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+                    : null,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -272,13 +296,13 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
 
           // My current location
           ListTile(
-            leading: isLoading 
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.my_location),
+            leading: isLoading
+                ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+                : const Icon(Icons.my_location),
             title: const Text("My current location"),
             onTap: isLoading ? null : _getCurrentLocation,
           ),
@@ -311,7 +335,7 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
                   );
                 },
               ),
-          ),
+            ),
 
           // Map image
           Expanded(

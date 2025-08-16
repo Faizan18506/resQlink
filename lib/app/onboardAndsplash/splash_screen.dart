@@ -53,15 +53,15 @@ class _SplashScreenState extends State<SplashScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset(
-                  'assets/splash_icon.png',
-                  width: 150,
-                  height: 120,
+                  'assets/images/splash_img.png',
+                  width: 250,
+                  height: 250,
                 ),
                 SizedBox(height: 20),
-                Image.asset(
-                  'assets/splash_text.png',
-                  width: 150,
-                ),
+                // Image.asset(
+                //   'assets/splash_text.png',
+                //   width: 150,
+                // ),
               ],
             ),
           ),

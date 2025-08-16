@@ -6,7 +6,7 @@ class RegisterRepositoryImpl implements RegisterRepository {
   final Dio dio;
   RegisterRepositoryImpl(this.dio);
 
-  static const baseUrl = 'https://struck-outlined-kenny-salvador.trycloudflare.com';
+  static const baseUrl = 'https://hudson-flat-here-architectural.trycloudflare.com';
 
   @override
   Future<Either<String, Unit>> sendVerificationEmail(String email) async {

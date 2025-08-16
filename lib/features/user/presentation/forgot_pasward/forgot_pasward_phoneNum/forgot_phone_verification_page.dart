@@ -78,13 +78,13 @@ class _PasswordVerificationPageState extends State<ForgotPhoneVerificationPage> 
               Center(
                 child: Column(
                   children: [
-                    Image.asset('assets/splash_icon.png', height: 90),
-                    const SizedBox(height: 5),
-                    Image.asset('assets/splash_text.png', height: 30),
+                    Image.asset('assets/images/splash_img.png', height: 150),
+                    // const SizedBox(height: 5),
+                    // Image.asset('assets/splash_text.png', height: 30),
                   ],
                 ),
               ) ,
-              SizedBox(height: 50.h),
+              SizedBox(height: 20.h),
               Text(
                 "Verification",
                 style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w600),

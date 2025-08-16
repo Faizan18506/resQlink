@@ -34,13 +34,13 @@ class _LoginScreenState extends State<ForgotpaswardPhone> {
               Center(
                 child: Column(
                   children: [
-                    Image.asset('assets/splash_icon.png', height: 90),
-                    const SizedBox(height: 5),
-                    Image.asset('assets/splash_text.png', height: 30),
+                    Image.asset('assets/images/splash_img.png', height: 150),
+                    // const SizedBox(height: 5),
+                    // Image.asset('assets/splash_text.png', height: 30),
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              // const SizedBox(height: 30),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(

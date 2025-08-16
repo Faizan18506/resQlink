@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:resqlink/base/constants/app_colors.dart';
 import 'package:resqlink/features/user/presentation/forgot_pasward/forgot_pasward_email/forgotpasward_email.dart';
 import 'package:resqlink/features/user/presentation/login/login_phonenum_page.dart';
+import '../../../../base/app_widgets/loader.dart';
 import '../cubit/login_cubit.dart';
 import '../../../../app/main_screen.dart';
 import '../../../../base/app_widgets/form_field_widget.dart';
@@ -57,13 +58,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     Center(
                       child: Column(
                         children: [
-                          Image.asset('assets/splash_icon.png', height: 90),
-                          const SizedBox(height: 5),
-                          Image.asset('assets/splash_text.png', height: 30),
+                          Image.asset('assets/images/splash_img.png', height: 150),
+                          // const SizedBox(height: 5),
+                          // Image.asset('assets/splash_text.png', height: 30),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 30),
+
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -200,32 +201,35 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    InkWell(
-                      onTap: () {
-                        // Navigate to registration page
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => RegisterEmail(),
-                          ),
-                        );
+                   InkWell(
+                      onTap: () async {
+                        // Show the custom loader
+                        showCustomLoader(context, text: "Loading...");
+
+                        try {
+                          // Simulate a delay or perform any async operation if needed
+                          await Future.delayed(Duration(milliseconds: 2000));
+
+                          // Navigate to the registration page
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => RegisterEmail(),
+                            ),
+                          );
+                        } finally {
+                          // Hide the custom loader
+                          hideCustomLoader(context);
+                        }
                       },
                       child: Text.rich(
                         TextSpan(
-                          text: "Don't have an account ? ",  style: TextStyle(
+                          text: "Don't have an account ? ",
+                          style: TextStyle(
                             color: Colors.grey[500],
-                            fontWeight: FontWeight.bold,fontFamily: 'AbrilFatface'
-                        ),
-                          children: [
-                            TextSpan(
-                              text: 'Register Now',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                                fontFamily: 'AbrilFatface'
-                              ),
-                            ),
-                          ],
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'AbrilFatface',
+                          ),
                         ),
                       ),
                     ),

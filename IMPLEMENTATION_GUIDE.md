@@ -52,7 +52,7 @@ http: ^1.1.0
 ### API Configuration
 Update the base URL in `lib/base/constants/api_config.dart`:
 ```dart
-static const String baseUrl = 'https://struck-outlined-kenny-salvador.trycloudflare.com';
+static const String baseUrl = 'https://hudson-flat-here-architectural.trycloudflare.com';
 ```
 
 ### Features Implemented
