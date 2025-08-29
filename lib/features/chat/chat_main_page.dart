@@ -18,7 +18,6 @@ class _ChatMainPageState extends State<ChatMainPage> with SingleTickerProviderSt
   TextEditingController _searchController = TextEditingController();
   bool _isWindowVisible = false;
   late TabController _tabController;
-
   @override
   void initState() {
     super.initState();

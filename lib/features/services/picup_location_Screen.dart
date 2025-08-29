@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
-
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -32,6 +32,19 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
 
   List<Map<String, dynamic>> locationSuggestions = [];
   Position? currentPosition;
+  
+  // Map related variables
+  GoogleMapController? _mapController;
+  Set<Marker> _markers = {};
+  LatLng? _currentLatLng;
+  LatLng? _selectedLatLng;
+  bool _isMapReady = false;
+
+  // Default camera position (will be updated with current location)
+  static const CameraPosition _defaultCameraPosition = CameraPosition(
+    target: LatLng(37.7749, -122.4194), // Default to San Francisco
+    zoom: 15.0,
+  );
 
   @override
   void initState() {
@@ -43,6 +56,7 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
   void dispose() {
     _locationController.dispose();
     _locationFocusNode.dispose();
+    _mapController?.dispose();
     super.dispose();
   }
 
@@ -75,6 +89,26 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
       currentPosition = await Geolocator.getCurrentPosition();
 
       if (currentPosition != null) {
+        _currentLatLng = LatLng(
+          currentPosition!.latitude,
+          currentPosition!.longitude,
+        );
+
+        // Update map camera to current location
+        if (_mapController != null && _isMapReady) {
+          await _mapController!.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(
+                target: _currentLatLng!,
+                zoom: 15.0,
+              ),
+            ),
+          );
+        }
+
+        // Add current location marker
+        _addCurrentLocationMarker();
+
         List<Placemark> placemarks = await placemarkFromCoordinates(
           currentPosition!.latitude,
           currentPosition!.longitude,
@@ -87,6 +121,7 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
           selectedLocation = address;
           selectedLatitude = currentPosition!.latitude;
           selectedLongitude = currentPosition!.longitude;
+          _selectedLatLng = _currentLatLng;
         }
       }
     } catch (e) {
@@ -96,6 +131,70 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
       setState(() {
         isLoading = false;
       });
+    }
+  }
+
+  void _addCurrentLocationMarker() {
+    if (_currentLatLng != null) {
+      setState(() {
+        _markers.clear();
+        _markers.add(
+          Marker(
+            markerId: const MarkerId('current_location'),
+            position: _currentLatLng!,
+            infoWindow: const InfoWindow(
+              title: 'Current Location',
+              snippet: 'Your current location',
+            ),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+          ),
+        );
+      });
+    }
+  }
+
+  void _addSelectedLocationMarker(LatLng position) {
+    setState(() {
+      _markers.removeWhere((marker) => marker.markerId.value == 'selected_location');
+      _markers.add(
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: position,
+          infoWindow: const InfoWindow(
+            title: 'Selected Pickup Location',
+            snippet: 'Tap to confirm this location',
+          ),
+          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        ),
+      );
+    });
+  }
+
+  Future<void> _onMapTap(LatLng position) async {
+    try {
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks[0];
+        String address = '${place.street}, ${place.locality}, ${place.administrativeArea}';
+        
+        setState(() {
+          selectedLocation = address;
+          selectedLatitude = position.latitude;
+          selectedLongitude = position.longitude;
+          _selectedLatLng = position;
+          _locationController.text = address;
+        });
+
+        _addSelectedLocationMarker(position);
+        _showToast('Location selected: $address');
+      }
+    } catch (e) {
+      print('Error getting address for selected location: $e');
+      _showToast('Error getting address for selected location');
     }
   }
 
@@ -244,9 +343,38 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
       selectedLatitude = location['latitude'];
       selectedLongitude = location['longitude'];
       _locationController.text = location['address'];
+      _selectedLatLng = LatLng(location['latitude'], location['longitude']);
       locationSuggestions = [];
     });
+    
+    // Update map to show selected location
+    if (_mapController != null && _isMapReady) {
+      _mapController!.animateCamera(
+        CameraUpdate.newLatLng(_selectedLatLng!),
+      );
+    }
+    
+    _addSelectedLocationMarker(_selectedLatLng!);
     _locationFocusNode.unfocus();
+  }
+
+  void _onMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+    setState(() {
+      _isMapReady = true;
+    });
+    
+    // If we already have current location, focus on it
+    if (_currentLatLng != null) {
+      controller.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(
+            target: _currentLatLng!,
+            zoom: 15.0,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -337,16 +465,23 @@ class _PickupLocationPageState extends State<PickupLocationPage> {
               ),
             ),
 
-          // Map image
+          // Interactive Google Map
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  'assets/location_map.png',
-                  fit: BoxFit.cover,
-                  width: double.infinity,
+                child: GoogleMap(
+                  onMapCreated: _onMapCreated,
+                  initialCameraPosition: _defaultCameraPosition,
+                  markers: _markers,
+                  onTap: _onMapTap,
+                  myLocationEnabled: true,
+                  myLocationButtonEnabled: false,
+                  zoomControlsEnabled: false,
+                  mapToolbarEnabled: false,
+                  compassEnabled: true,
+                  mapType: MapType.normal,
                 ),
               ),
             ),
