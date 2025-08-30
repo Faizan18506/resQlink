@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1055313173262",
+    "project_id": "resqlink-d1600",
+    "storage_bucket": "resqlink-d1600.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1055313173262:android:5b1566ab527ba5be1f555f",
+        "android_client_info": {
+          "package_name": "com.example.resqlink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpe6VVMyMrIgCrwkXcnBaqm1QvQ1QlhnM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
